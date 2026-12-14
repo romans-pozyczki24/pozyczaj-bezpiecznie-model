@@ -41,12 +41,12 @@ Od 4 miesięcy model buduje harmonogram równych rat annuitetowych na podstawie 
 **Sposób liczenia rat i zaokrągleń:**
 1. Miesięczna stopa efektywna: `r_m = (1 + stopa_roczna)^(1/12) - 1`.
 2. Bazowa rata miesięczna obliczana jest klasycznym wzorem annuitetowym i zaokrąglana do najbliższego grosza.
-3. W każdym miesiącu odsetki to `round(pozostały_kapitał * r_m)`.
+3. W każdym miesiącu odsetki to `round(pozostały_kapitał * r_m)` (standardowe zaokrąglenie połówki w górę, zgodnie z `Math.round` w JavaScript).
 4. **Ostatnia rata** rozlicza pozostały kapitał i ostatnie odsetki, więc może różnić się o kilka groszy od zwykłej raty.
 
 ## 3. Wyznaczanie RRSO symulacji
 
-RRSO nie jest przepisywane z tabelki na sztywno — jest wyliczane z faktycznego, zaokrąglonego do grosza harmonogramu spłat.
+RRSO nie jest przepisywane z tabelki na sztywno — jest wyliczane z faktycznego, zaokrąglonego do grosza harmonogramu spłat zgodnie z równaniem z **Załącznika nr 4 do ustawy z dnia 12 maja 2011 r. o kredycie konsumenckim** (przy założeniu równych miesięcy `1/12` roku). Z tego powodu w trybie ratalnym wynikowe RRSO może minimalnie różnić się od przykładowej docelowej stopy rocznej z tabeli.
 
 Szukamy stopy `RRSO`, dla której suma zdyskontowanych płatności równa się wypłaconej kwocie:
 
@@ -55,3 +55,8 @@ Suma po wszystkich płatnościach: płatność_k * (1 + RRSO)^(-miesiąc_k / 12)
 ```
 
 Dla stabilności numerycznej równanie zapisywane jest przez podstawienie `x = ln(1 + RRSO)` i rozwiązywane metodą **bisekcji** w 120 krokach, a wynik wraca jako `(exp(x) - 1) * 100%`.
+
+---
+
+Implementacja referencyjna: [`model.js`](./model.js) · Testy weryfikacyjne: [`test.mjs`](./test.mjs) · Aplikacja: [Pożyczaj bezpiecznie](https://www.pozyczki-24.pl/aplikacja/)
+
